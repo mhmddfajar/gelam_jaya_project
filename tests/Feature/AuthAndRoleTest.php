@@ -70,7 +70,7 @@ class AuthAndRoleTest extends TestCase
             'password' => 'password',
         ]);
         $this->assertAuthenticatedAs($this->stafUser);
-        $responseStaf->assertRedirect(route('staf.residents.index'));
+        $responseStaf->assertRedirect(route('dashboard'));
         $this->post('/logout');
 
         // 3. Warga redirect
@@ -89,8 +89,8 @@ class AuthAndRoleTest extends TestCase
         $this->actingAs($this->adminUser)->get('/login')->assertRedirect(route('admin.dashboard'));
 
         // Staf visiting / and /login
-        $this->actingAs($this->stafUser)->get('/')->assertRedirect(route('staf.residents.index'));
-        $this->actingAs($this->stafUser)->get('/login')->assertRedirect(route('staf.residents.index'));
+        $this->actingAs($this->stafUser)->get('/')->assertRedirect(route('dashboard'));
+        $this->actingAs($this->stafUser)->get('/login')->assertRedirect(route('dashboard'));
 
         // Warga visiting / and /login
         $this->actingAs($this->wargaUser)->get('/')->assertRedirect(route('warga.requests.index'));

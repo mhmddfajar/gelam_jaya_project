@@ -139,7 +139,7 @@ class DashboardAndReportTest extends TestCase
         $responseStaf = $this->actingAs($this->staf)->get('/dashboard');
         $responseStaf->assertStatus(200);
         $responseStaf->assertInertia(fn ($page) => $page
-            ->component('Admin/Dashboard')
+            ->component('Staf/Dashboard')
             ->has('metrics')
             ->has('recentRequests')
         );

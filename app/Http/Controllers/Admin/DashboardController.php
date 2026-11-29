@@ -77,7 +77,9 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        return Inertia::render('Admin/Dashboard', [
+        $component = auth()->user()?->isStaf() ? 'Staf/Dashboard' : 'Admin/Dashboard';
+
+        return Inertia::render($component, [
             'metrics' => [
                 'today_requests' => $requestsSummary['today_total'],
                 'daring_requests' => $requestsSummary['daring_total'],

@@ -142,32 +142,6 @@ const todayFormatted = new Intl.DateTimeFormat('id-ID', {
         </Link>
 
         <div class="pt-4 pb-1 px-3 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-          Info Desa
-        </div>
-
-        <Link
-          href="/staf/desa/potensi"
-          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all"
-          :class="$page.url.startsWith('/staf/desa/potensi')
-            ? 'bg-teal-50 text-teal-800 font-semibold border border-teal-200/70 shadow-2xs'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent'"
-        >
-          <span class="text-base">🌾</span>
-          <span>Potensi Desa</span>
-        </Link>
-
-        <Link
-          href="/staf/desa/sarana"
-          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all"
-          :class="$page.url.startsWith('/staf/desa/sarana')
-            ? 'bg-teal-50 text-teal-800 font-semibold border border-teal-200/70 shadow-2xs'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent'"
-        >
-          <span class="text-base">🏢</span>
-          <span>Sarana & Prasarana</span>
-        </Link>
-
-        <div class="pt-4 pb-1 px-3 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
           Pengaturan Akun
         </div>
 
