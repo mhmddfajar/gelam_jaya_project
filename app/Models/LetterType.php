@@ -57,6 +57,14 @@ class LetterType extends Model
     }
 
     /**
+     * Letter requests relation.
+     */
+    public function letterRequests(): HasMany
+    {
+        return $this->hasMany(LetterRequest::class, 'letter_type_id');
+    }
+
+    /**
      * Alias accessor for form_schema to match PRD convention.
      */
     public function getFormSchemaAttribute(): ?array

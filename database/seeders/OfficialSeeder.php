@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\LetterRequest;
 use App\Models\Official;
 use Illuminate\Database\Seeder;
 
@@ -122,6 +123,10 @@ class OfficialSeeder extends Seeder
                 'is_active' => true,
             ],
         ];
+
+        // Null-out signer_id FK references before deleting officials
+        // to avoid FK constraint violation when re-seeding
+        LetterRequest::query()->whereNotNull('signer_id')->update(['signer_id' => null]);
 
         Official::query()->delete();
 

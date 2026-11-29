@@ -131,6 +131,17 @@ const todayFormatted = new Intl.DateTimeFormat('id-ID', {
         </Link>
 
         <Link
+          href="/staf/laporan"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all"
+          :class="$page.url.startsWith('/staf/laporan')
+            ? 'bg-teal-50 text-teal-800 font-semibold border border-teal-200/70 shadow-2xs'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent'"
+        >
+          <span class="text-base">📈</span>
+          <span>Laporan Pelayanan</span>
+        </Link>
+
+        <Link
           href="/staf/penduduk"
           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all"
           :class="$page.url.startsWith('/staf/penduduk')
@@ -155,13 +166,13 @@ const todayFormatted = new Intl.DateTimeFormat('id-ID', {
         </Link>
 
         <div class="pt-4 pb-1 px-3 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-          Info Desa
+          Info & Pengaturan Desa
         </div>
 
         <Link
           href="/admin/desa/identitas-wilayah"
           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all"
-          :class="$page.url.startsWith('/admin/desa/identitas-wilayah')
+          :class="($page.url.startsWith('/admin/desa/identitas-wilayah') || $page.url.startsWith('/admin/pengaturan'))
             ? 'bg-teal-50 text-teal-800 font-semibold border border-teal-200/70 shadow-2xs'
             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent'"
         >

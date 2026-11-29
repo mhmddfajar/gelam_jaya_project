@@ -18,6 +18,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  signers: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const req = computed(() => props.letterRequest);
@@ -51,10 +55,6 @@ const statusForm = useForm({
   note: '',
 });
 
-const selectedTarget = computed(() => {
-  return props.allowedStatuses.find(s => s.value === statusForm.status);
-});
-
 const isNoteRequired = computed(() => {
   return statusForm.status === 'perlu_perbaikan' || statusForm.status === 'ditolak';
 });
@@ -65,6 +65,17 @@ const submitStatusChange = () => {
     onSuccess: () => {
       statusForm.reset();
     },
+  });
+};
+
+// Form for generating official letter
+const generateForm = useForm({
+  signer_id: props.signers.length > 0 ? props.signers[0].id : '',
+});
+
+const submitGenerateLetter = () => {
+  generateForm.post(`/staf/pengajuan/${req.value.id}/generate`, {
+    preserveScroll: true,
   });
 };
 
@@ -163,6 +174,37 @@ const verifyResident = () => {
           </svg>
           <span>{{ verifyResidentForm.processing ? 'Memverifikasi...' : 'Verifikasi Data Warga' }}</span>
         </button>
+      </div>
+
+      <!-- Dokumen Surat Resmi (Jika Nomor Surat Sudah Digenerate) -->
+      <div
+        v-if="req.letter_number"
+        class="p-5 sm:p-6 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs animate-fade-in"
+      >
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-200 text-emerald-900 uppercase tracking-wide">
+              Surat Resmi Siap
+            </span>
+            <span class="font-mono font-bold text-sm sm:text-base text-emerald-900">
+              {{ req.letter_number }}
+            </span>
+          </div>
+          <p class="text-xs text-emerald-800">
+            Tertanggal <strong>{{ formatDateOnly(req.letter_date) }}</strong> • Ditandatangani oleh <strong>{{ req.signer?.name || 'Kepala Desa' }}</strong> ({{ req.signer?.position || 'Kepala Desa' }})
+          </p>
+        </div>
+
+        <a
+          :href="`/staf/pengajuan/${req.id}/letter`"
+          target="_blank"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm hover:shadow transition shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Unduh / Cetak Surat PDF</span>
+        </a>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -323,8 +365,71 @@ const verifyResident = () => {
           </div>
         </div>
 
-        <!-- Right 1 Col: Status Controls & Logs -->
+        <!-- Right 1 Col: Status Controls, Letter Generation, & Logs -->
         <div class="space-y-6">
+          <!-- Panel Generate Surat PDF (Saat Status Diproses) -->
+          <div
+            v-if="(req.status?.value || req.status) === 'diproses'"
+            class="bg-white rounded-2xl p-6 border-2 border-teal-500/80 shadow-md space-y-4"
+          >
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-sm">
+                📄
+              </span>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Generate Surat Dinas PDF</h2>
+                <p class="text-[11px] text-slate-400">Pilih pejabat penandatangan untuk menerbitkan naskah surat resmi.</p>
+              </div>
+            </div>
+
+            <form @submit.prevent="submitGenerateLetter" class="space-y-3.5 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">
+                  Pejabat Penandatangan <span class="text-rose-500">*</span>:
+                </label>
+                <select
+                  v-model="generateForm.signer_id"
+                  class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition bg-white"
+                  :class="{ 'border-rose-300': generateForm.errors.signer_id }"
+                >
+                  <option value="" disabled>-- Pilih Penandatangan --</option>
+                  <option
+                    v-for="s in signers"
+                    :key="s.id"
+                    :value="s.id"
+                  >
+                    {{ s.name }} — {{ s.position }}
+                  </option>
+                </select>
+                <p v-if="generateForm.errors.signer_id" class="text-rose-600 font-medium mt-1">
+                  {{ generateForm.errors.signer_id }}
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-100 text-[11px] text-teal-800 leading-relaxed">
+                Nomor surat akan dibuat otomatis dengan format <code>NNN/{{ req.letter_type?.code }}/BULAN/TAHUN</code>.
+                <span v-if="(req.channel?.value || req.channel) === 'daring'">
+                  Status pengajuan otomatis dialihkan ke <strong>Siap Diambil</strong>.
+                </span>
+                <span v-else>
+                  Petugas dapat mencetak surat dan langsung menyelesaikan permohonan.
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                :disabled="generateForm.processing || !generateForm.signer_id"
+                class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm hover:shadow transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span v-if="generateForm.processing">Memproses Surat...</span>
+                <span v-else>Generate Nomor & Draf Surat PDF</span>
+              </button>
+            </form>
+          </div>
+
           <!-- Control Panel Ubah Status -->
           <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
             <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center justify-between">

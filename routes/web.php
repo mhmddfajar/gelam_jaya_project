@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VillageController as AdminVillageController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\Staf\FacilityController as StafFacilityController;
+use App\Http\Controllers\Staf\ReportController as StafReportController;
 use App\Http\Controllers\Staf\RequestController as StafRequestController;
 use App\Http\Controllers\Staf\ResidentController as StafResidentController;
 use App\Http\Controllers\Staf\VillagePotentialController as StafVillagePotentialController;
@@ -29,6 +30,15 @@ Route::get('/layanan', [PublicController::class, 'services'])->name('public.serv
 // Auth Routes (Guest & Authenticated Account)
 require __DIR__.'/auth.php';
 
+// Unified Dashboard Route (/dashboard)
+Route::middleware('auth')->get('/dashboard', function () {
+    $user = auth()->user();
+    if ($user && ($user->isAdmin() || $user->isStaf())) {
+        return app(AdminDashboardController::class)->index(request());
+    }
+    return redirect()->route('warga.requests.index');
+})->name('dashboard');
+
 // Warga Routes (Middleware: auth, role:warga)
 Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
     // Pengajuan Daring Surat (Fase 5 & Fase 6)
@@ -46,13 +56,19 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
 
 // Staf & Admin Routes (Middleware: auth, role:staf,admin)
 Route::middleware(['auth', 'role:staf,admin'])->prefix('staf')->name('staf.')->group(function () {
-    // Pengajuan Surat: Antrean & Luring (Fase 6)
+    // Pengajuan Surat: Antrean & Luring (Fase 6 & Fase 7)
     Route::get('/pengajuan', [StafRequestController::class, 'index'])->name('requests.index');
     Route::get('/pengajuan/baru', [StafRequestController::class, 'create'])->name('requests.create');
     Route::post('/pengajuan', [StafRequestController::class, 'store'])->name('requests.store');
     Route::get('/pengajuan/{letter_request}', [StafRequestController::class, 'show'])->name('requests.show');
     Route::post('/pengajuan/{letter_request}/status', [StafRequestController::class, 'updateStatus'])->name('requests.status');
+    Route::post('/pengajuan/{letter_request}/generate', [StafRequestController::class, 'generateLetter'])->name('requests.generate');
+    Route::get('/pengajuan/{letter_request}/letter', [StafRequestController::class, 'downloadLetter'])->name('requests.letter');
     Route::get('/attachments/{attachment}/download', [StafRequestController::class, 'downloadAttachment'])->name('attachments.download');
+
+    // Laporan & Ekspor Pelayanan (Fase 8)
+    Route::get('/laporan', [StafReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan/export', [StafReportController::class, 'export'])->name('reports.export');
 
     // Data Penduduk CRUD (Fase 2)
     Route::get('/penduduk', [StafResidentController::class, 'index'])->name('residents.index');
@@ -78,7 +94,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Kelola Pengguna (Fase 1)
-    Route::resource('pengguna', AdminUserController::class)->names('users');
+    Route::resource('pengguna', AdminUserController::class)
+        ->names('users')
+        ->parameters(['pengguna' => 'user']);
     Route::patch('/pengguna/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.toggle-active');
     Route::post('/pengguna/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('users.reset-password');
 
@@ -87,6 +105,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->names('letter-types')
         ->parameters(['jenis-surat' => 'letter_type']);
     Route::patch('/jenis-surat/{letter_type}/toggle-active', [AdminLetterTypeController::class, 'toggleActive'])->name('letter-types.toggle-active');
+
+    // Pengaturan Profil / Identitas Desa (/admin/pengaturan - Fase 8)
+    Route::get('/pengaturan', [AdminVillageController::class, 'settings'])->name('settings');
+    Route::put('/pengaturan', [AdminVillageController::class, 'updateSettings'])->name('settings.update');
 
     // Info Desa: Identitas & Wilayah (Fase 3)
     Route::get('/desa/identitas-wilayah', [AdminVillageController::class, 'identity'])->name('village.identity');

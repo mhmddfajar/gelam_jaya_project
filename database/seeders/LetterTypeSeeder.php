@@ -19,6 +19,24 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKU',
                 'name' => 'Surat Keterangan Usaha',
                 'description' => 'Surat keterangan resmi yang menerangkan bahwa pemohon benar memiliki dan menjalankan kegiatan usaha di wilayah Desa Gelam Jaya.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, dengan ini menerangkan bahwa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Lengkap</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{{tempat_tanggal_lahir}}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{jenis_kelamin}}</td></tr>
+    <tr><td>Agama</td><td>:</td><td>{{agama}}</td></tr>
+    <tr><td>Pekerjaan</td><td>:</td><td>{{pekerjaan}}</td></tr>
+    <tr><td>Alamat Domisili</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Berdasarkan catatan dan sepengetahuan kami, nama tersebut di atas benar merupakan warga Desa {{nama_desa}} yang memiliki dan menjalankan kegiatan usaha dengan rincian sebagai berikut:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Usaha</td><td style="width: 20px;">:</td><td><strong>{{form.nama_usaha}}</strong></td></tr>
+    <tr><td>Jenis / Bidang Usaha</td><td>:</td><td>{{form.jenis_usaha}}</td></tr>
+    <tr><td>Alamat Tempat Usaha</td><td>:</td><td>{{form.alamat_usaha}}</td></tr>
+</table>
+<p>Surat keterangan ini diberikan atas dasar keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini kami buat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KTP Pemohon',
                     'Kartu Keluarga (KK)',
@@ -55,6 +73,21 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKD',
                 'name' => 'Surat Keterangan Domisili',
                 'description' => 'Surat keterangan yang menyatakan tempat tinggal atau domisili sah seorang warga di lingkungan Desa Gelam Jaya.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, dengan ini menerangkan bahwa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Lengkap</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{{tempat_tanggal_lahir}}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{jenis_kelamin}}</td></tr>
+    <tr><td>Agama</td><td>:</td><td>{{agama}}</td></tr>
+    <tr><td>Status Perkawinan</td><td>:</td><td>{{status_perkawinan}}</td></tr>
+    <tr><td>Pekerjaan</td><td>:</td><td>{{pekerjaan}}</td></tr>
+    <tr><td>Alamat KTP</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Bahwa nama yang bersangkutan tersebut di atas saat ini benar-benar berdomisili dan bertempat tinggal di wilayah Desa {{nama_desa}} pada alamat berikut:</p>
+<p style="padding-left: 20px; font-weight: bold;">{{form.alamat_domisili}}</p>
+<p>Surat keterangan domisili ini diberikan kepada yang bersangkutan untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini kami buat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KTP Pemohon',
                     'Kartu Keluarga (KK)',
@@ -83,6 +116,19 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKTM',
                 'name' => 'Surat Keterangan Tidak Mampu',
                 'description' => 'Surat keterangan kondisi ekonomi keluarga kurang mampu untuk pengajuan beasiswa pendidikan, bantuan kesehatan, atau bantuan sosial.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, dengan ini menerangkan bahwa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Lengkap</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{{tempat_tanggal_lahir}}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{jenis_kelamin}}</td></tr>
+    <tr><td>Pekerjaan</td><td>:</td><td>{{pekerjaan}}</td></tr>
+    <tr><td>Alamat Domisili</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Berdasarkan pengamatan lapangan dan catatan administrasi kependudukan desa, nama tersebut di atas benar berasal dari keluarga yang berpenghasilan rendah / kurang mampu secara ekonomi dengan perkiraan penghasilan rata-rata per bulan sebesar:</p>
+<p style="padding-left: 20px; font-weight: bold;">Rp {{form.penghasilan_bulanan}}</p>
+<p>Surat keterangan tidak mampu ini diberikan kepada yang bersangkutan untuk keperluan: <strong>{{keperluan}}</strong> ({{form.keperluan}}).</p>
+<p>Demikian surat keterangan ini kami buat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KTP Pemohon',
                     'Kartu Keluarga (KK)',
@@ -117,6 +163,20 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKCK',
                 'name' => 'Surat Pengantar SKCK',
                 'description' => 'Surat pengantar rekomendasi permohonan penerbitan Surat Keterangan Catatan Kepolisian di Polsek / Polres setempat.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, dengan ini menerangkan bahwa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Lengkap</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{{tempat_tanggal_lahir}}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{jenis_kelamin}}</td></tr>
+    <tr><td>Agama</td><td>:</td><td>{{agama}}</td></tr>
+    <tr><td>Status Perkawinan</td><td>:</td><td>{{status_perkawinan}}</td></tr>
+    <tr><td>Pekerjaan</td><td>:</td><td>{{pekerjaan}}</td></tr>
+    <tr><td>Alamat Domisili</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Bahwa sepanjang pengetahuan dan catatan kami di Desa {{nama_desa}}, orang tersebut di atas berkelakuan baik, tidak sedang tersangkut perkara kriminal/pidana, serta tidak pernah melanggar hukum dan norma kemasyarakatan.</p>
+<p>Surat pengantar ini diberikan sebagai rekomendasi untuk permohonan penerbitan Surat Keterangan Catatan Kepolisian (SKCK) di Kepolisian setempat guna keperluan: <strong>{{form.keperluan_skck}}</strong> ({{keperluan}}).</p>
+<p>Demikian surat pengantar ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KTP Pemohon',
                     'Kartu Keluarga (KK)',
@@ -137,6 +197,20 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKBM',
                 'name' => 'Surat Keterangan Belum Menikah',
                 'description' => 'Surat keterangan yang menyatakan bahwa pemohon berstatus belum pernah menikah (lajang) secara sah.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, dengan ini menerangkan bahwa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Lengkap</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{{tempat_tanggal_lahir}}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{jenis_kelamin}}</td></tr>
+    <tr><td>Agama</td><td>:</td><td>{{agama}}</td></tr>
+    <tr><td>Status Perkawinan</td><td>:</td><td>{{status_perkawinan}}</td></tr>
+    <tr><td>Pekerjaan</td><td>:</td><td>{{pekerjaan}}</td></tr>
+    <tr><td>Alamat Domisili</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Berdasarkan data kependudukan dan sepengetahuan kami hingga tanggal surat ini diterbitkan, nama tersebut di atas berstatus <strong>BELUM PERNAH MENIKAH</strong> secara sah baik menurut hukum agama maupun hukum perkawinan Republik Indonesia.</p>
+<p>Surat keterangan ini diberikan kepada yang bersangkutan untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini kami buat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KTP Pemohon',
                     'Kartu Keluarga (KK)',
@@ -157,6 +231,21 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKK',
                 'name' => 'Surat Keterangan Kematian',
                 'description' => 'Surat keterangan resmi atas peristiwa meninggalnya warga untuk pengurusan dokumen administrasi kependudukan dan waris.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, menerangkan bahwa berdasarkan laporan dari:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Pelapor</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>NIK Pelapor</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Alamat Pelapor</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Telah melaporkan bahwa telah meninggal dunia seorang warga dengan identitas:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Almarhum / Almarhumah</td><td style="width: 20px;">:</td><td><strong>{{form.nama_almarhum}}</strong></td></tr>
+    <tr><td>Tanggal Kematian</td><td>:</td><td>{{form.tanggal_meninggal}}</td></tr>
+    <tr><td>Tempat Meninggal</td><td>:</td><td>{{form.tempat_meninggal}}</td></tr>
+    <tr><td>Penyebab Kematian</td><td>:</td><td>{{form.penyebab_meninggal}}</td></tr>
+</table>
+<p>Surat keterangan kematian ini dibuat atas dasar keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan kematian ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya oleh pihak keluarga yang berkepentingan.</p>',
                 'requirements' => [
                     'KTP Pelapor',
                     'KTP & KK Almarhum',
@@ -201,6 +290,21 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKL',
                 'name' => 'Surat Keterangan Kelahiran',
                 'description' => 'Surat keterangan kelahiran anak untuk pengurusan Akta Kelahiran resmi serta pembaruan Kartu Keluarga.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, menerangkan bahwa dari orang tua:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Orang Tua / Pemohon</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Alamat Domisili</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Telah lahir seorang anak dengan rincian data sebagai berikut:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Bayi / Anak</td><td style="width: 20px;">:</td><td><strong>{{form.nama_bayi}}</strong></td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{form.jenis_kelamin}}</td></tr>
+    <tr><td>Tempat Lahir</td><td>:</td><td>{{form.tempat_lahir}}</td></tr>
+    <tr><td>Waktu / Tanggal Lahir</td><td>:</td><td>{{form.waktu_lahir}}</td></tr>
+</table>
+<p>Surat keterangan kelahiran ini diberikan guna keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini kami buat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KTP Kedua Orang Tua',
                     'Kartu Keluarga (KK)',
@@ -246,6 +350,22 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKP',
                 'name' => 'Surat Keterangan Pindah',
                 'description' => 'Surat keterangan pengantar kepindahan tempat tinggal penduduk dari wilayah Desa Gelam Jaya ke daerah tujuan baru.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, dengan ini menerangkan bahwa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Lengkap</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{{tempat_tanggal_lahir}}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{jenis_kelamin}}</td></tr>
+    <tr><td>Alamat Asal</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Berdasarkan permohonan yang bersangkutan, nama tersebut di atas mengajukan permohonan pindah domisili dengan rincian:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Alamat Tujuan Pindah</td><td style="width: 20px;">:</td><td><strong>{{form.alamat_tujuan}}</strong></td></tr>
+    <tr><td>Alasan Kepindahan</td><td>:</td><td>{{form.alasan_pindah}}</td></tr>
+    <tr><td>Jumlah Pengikut</td><td>:</td><td>{{form.jumlah_pengikut}} orang</td></tr>
+</table>
+<p>Surat keterangan pengantar pindah ini diberikan untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini kami buat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KTP Pemohon',
                     'Kartu Keluarga (KK) Asli',
@@ -282,6 +402,23 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SPKTP',
                 'name' => 'Surat Pengantar KTP / Kartu Keluarga',
                 'description' => 'Surat pengantar permohonan pembuatan KTP baru, pembaharuan KK, maupun penggantian dokumen yang rusak atau hilang.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, dengan ini menerangkan bahwa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Lengkap</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{{tempat_tanggal_lahir}}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{jenis_kelamin}}</td></tr>
+    <tr><td>Agama</td><td>:</td><td>{{agama}}</td></tr>
+    <tr><td>Pekerjaan</td><td>:</td><td>{{pekerjaan}}</td></tr>
+    <tr><td>Alamat Domisili</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Orang tersebut di atas adalah benar warga Desa {{nama_desa}} yang mengajukan permohonan pengantar administrasi kependudukan berupa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Jenis Permohonan</td><td style="width: 20px;">:</td><td><strong>{{form.jenis_permohonan}}</strong></td></tr>
+    <tr><td>Keperluan</td><td>:</td><td>{{keperluan}}</td></tr>
+</table>
+<p>Surat pengantar ini dibuat untuk dapat diproses lebih lanjut di Kantor Kecamatan {{kecamatan}} atau Dinas Kependudukan dan Pencatatan Sipil {{kabupaten}}.</p>
+<p>Demikian surat pengantar ini kami buat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KK Lama / Akta Lahir',
                     'Surat Pengantar RT/RW',
@@ -313,6 +450,22 @@ class LetterTypeSeeder extends Seeder
                 'code' => 'SKH',
                 'name' => 'Surat Keterangan Kehilangan',
                 'description' => 'Surat pengantar keterangan kehilangan barang atau dokumen untuk dasar penerbitan laporan kepolisian setempat.',
+                'template' => '<p>Yang bertanda tangan di bawah ini Pemerintah Desa {{nama_desa}}, Kecamatan {{kecamatan}}, {{kabupaten}}, dengan ini menerangkan bahwa:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Nama Lengkap</td><td style="width: 20px;">:</td><td><strong>{{nama}}</strong></td></tr>
+    <tr><td>Nomor Induk Kependudukan (NIK)</td><td>:</td><td>{{nik}}</td></tr>
+    <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{{tempat_tanggal_lahir}}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>{{jenis_kelamin}}</td></tr>
+    <tr><td>Pekerjaan</td><td>:</td><td>{{pekerjaan}}</td></tr>
+    <tr><td>Alamat Domisili</td><td>:</td><td>{{alamat}}</td></tr>
+</table>
+<p>Telah melapor kepada kami bahwa yang bersangkutan telah kehilangan dokumen / barang dengan rincian sebagai berikut:</p>
+<table class="table-bio">
+    <tr><td style="width: 200px;">Barang / Dokumen Hilang</td><td style="width: 20px;">:</td><td><strong>{{form.barang_hilang}}</strong></td></tr>
+    <tr><td>Waktu & Lokasi Kejadian</td><td>:</td><td>{{form.waktu_dan_lokasi}}</td></tr>
+</table>
+<p>Surat keterangan ini diberikan sebagai pengantar pelaporan surat tanda kehilangan ke Kepolisian setempat untuk keperluan: <strong>{{keperluan}}</strong>.</p>
+<p>Demikian surat keterangan ini kami buat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya.</p>',
                 'requirements' => [
                     'KTP Pemohon',
                     'Kartu Keluarga (KK)',
@@ -350,6 +503,7 @@ class LetterTypeSeeder extends Seeder
                         'description' => $typeData['description'],
                         'requirements' => $requirements,
                         'form_fields' => $typeData['form_fields'],
+                        'template' => $typeData['template'],
                         'is_active' => true,
                     ]
                 );

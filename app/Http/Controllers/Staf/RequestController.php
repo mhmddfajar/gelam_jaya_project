@@ -5,19 +5,26 @@ namespace App\Http\Controllers\Staf;
 use App\Enums\Channel;
 use App\Enums\RequestStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Staf\GenerateLetterRequest;
 use App\Http\Requests\Staf\StoreOfflineLetterRequest;
 use App\Http\Requests\Staf\UpdateStatusRequest;
 use App\Models\Hamlet;
 use App\Models\LetterRequest;
 use App\Models\LetterType;
+use App\Models\Official;
 use App\Models\RequestAttachment;
+use App\Models\RequestStatusLog;
 use App\Models\Resident;
+use App\Services\LetterNumberService;
+use App\Services\LetterRenderService;
 use App\Services\RegistrationNumberService;
 use App\Services\RequestStatusService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -203,11 +210,84 @@ class RequestController extends Controller
         ]);
 
         $allowedStatuses = $statusService->getAllowedNextStatuses($letter_request, request()->user());
+        $signers = Official::active()->canSign()->ordered()->get(['id', 'name', 'position']);
 
         return Inertia::render('Staf/Requests/Show', [
             'letterRequest' => $letter_request,
             'allowedStatuses' => $allowedStatuses,
+            'signers' => $signers,
         ]);
+    }
+
+    /**
+     * Generate official letter number and document.
+     */
+    public function generateLetter(
+        GenerateLetterRequest $request,
+        LetterRequest $letter_request,
+        LetterNumberService $numberService,
+        RequestStatusService $statusService
+    ): RedirectResponse {
+        if ($letter_request->status !== RequestStatus::DIPROSES) {
+            throw ValidationException::withMessages([
+                'status' => 'Surat hanya dapat digenerate jika permohonan berstatus Diproses.',
+            ]);
+        }
+
+        $signerId = (int) $request->input('signer_id');
+        $signer = Official::findOrFail($signerId);
+
+        DB::transaction(function () use ($letter_request, $signer, $numberService, $statusService, $request) {
+            $today = Carbon::now('Asia/Jakarta');
+
+            if (empty($letter_request->letter_number)) {
+                $letter_request->letter_number = $numberService->generate($letter_request->letterType, $today);
+            }
+
+            $letter_request->letter_date = $today->toDateString();
+            $letter_request->signer_id = $signer->id;
+            $letter_request->save();
+
+            if ($letter_request->channel === Channel::DARING) {
+                // For online requests, transition to siap_diambil
+                $statusService->transition(
+                    $letter_request,
+                    RequestStatus::SIAP_DIAMBIL,
+                    $request->user(),
+                    "Naskah surat dinas nomor {$letter_request->letter_number} telah dibuat dan siap diambil."
+                );
+            } else {
+                // For offline requests, record log of letter generation
+                RequestStatusLog::create([
+                    'letter_request_id' => $letter_request->id,
+                    'from_status' => RequestStatus::DIPROSES->value,
+                    'to_status' => RequestStatus::DIPROSES->value,
+                    'note' => "Naskah surat dinas nomor {$letter_request->letter_number} berhasil digenerate oleh petugas.",
+                    'changed_by' => $request->user()->id,
+                    'created_at' => now(),
+                ]);
+            }
+        });
+
+        return back()->with('success', "Surat dinas nomor {$letter_request->letter_number} berhasil digenerate.");
+    }
+
+    /**
+     * Download or stream the generated PDF letter.
+     */
+    public function downloadLetter(
+        LetterRequest $letter_request,
+        LetterRenderService $renderService
+    ): \Symfony\Component\HttpFoundation\Response {
+        if (empty($letter_request->letter_number) || empty($letter_request->signer_id)) {
+            abort(404, 'Naskah surat dinas belum digenerate untuk pengajuan ini.');
+        }
+
+        $pdf = $renderService->renderPdf($letter_request);
+        $safeCode = preg_replace('/[^A-Za-z0-9_-]/', '_', $letter_request->letterType->code ?? 'SURAT');
+        $filename = "Surat_{$safeCode}_{$letter_request->registration_no}.pdf";
+
+        return $pdf->stream($filename);
     }
 
     /**

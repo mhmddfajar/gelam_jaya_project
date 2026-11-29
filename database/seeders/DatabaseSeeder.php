@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             VillagePotentialSeeder::class,// Potensi Desa (Fase 3)
             FacilitySeeder::class,       // Sarana & Prasarana (Fase 3)
             LetterTypeSeeder::class,     // Master Jenis Surat & Persyaratan (Fase 4)
+            LetterRequestSeeder::class,  // Sampel Pengajuan Surat & Status (Fase 8)
         ]);
     }
 }

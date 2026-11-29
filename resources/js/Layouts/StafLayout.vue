@@ -79,6 +79,21 @@ const todayFormatted = new Intl.DateTimeFormat('id-ID', {
       <!-- Navigation Links -->
       <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto text-sm font-medium">
         <div class="px-3 pb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+          Menu Utama
+        </div>
+
+        <Link
+          href="/dashboard"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all"
+          :class="($page.url === '/dashboard' || $page.url === '/admin/dashboard')
+            ? 'bg-teal-50 text-teal-800 font-semibold border border-teal-200/70 shadow-2xs'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent'"
+        >
+          <span class="text-base">📊</span>
+          <span>Dashboard</span>
+        </Link>
+
+        <div class="pt-3 px-3 pb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
           Pelayanan Administrasi
         </div>
 
@@ -102,6 +117,17 @@ const todayFormatted = new Intl.DateTimeFormat('id-ID', {
         >
           <span class="text-base">✍️</span>
           <span>Input Layanan Luring</span>
+        </Link>
+
+        <Link
+          href="/staf/laporan"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all"
+          :class="$page.url.startsWith('/staf/laporan')
+            ? 'bg-teal-50 text-teal-800 font-semibold border border-teal-200/70 shadow-2xs'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent'"
+        >
+          <span class="text-base">📈</span>
+          <span>Laporan Pelayanan</span>
         </Link>
 
         <Link

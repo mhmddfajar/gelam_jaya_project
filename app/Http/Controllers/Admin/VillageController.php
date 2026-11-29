@@ -30,6 +30,22 @@ class VillageController extends Controller
     }
 
     /**
+     * Halaman Pengaturan Desa (/admin/pengaturan)
+     */
+    public function settings(): Response
+    {
+        return $this->identity();
+    }
+
+    /**
+     * Simpan Perubahan Pengaturan Desa (/admin/pengaturan)
+     */
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        return $this->updateIdentity($request);
+    }
+
+    /**
      * Simpan Perubahan Identitas Desa
      */
     public function updateIdentity(Request $request): RedirectResponse
