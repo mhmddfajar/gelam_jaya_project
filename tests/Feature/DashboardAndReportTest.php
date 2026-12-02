@@ -209,6 +209,8 @@ class DashboardAndReportTest extends TestCase
 
     public function test_staf_can_export_reports_to_excel_and_pdf(): void
     {
+        $this->freezeTime();
+
         LetterRequest::create([
             'registration_no' => 'REG-20261129-0001',
             'resident_id' => $this->resident->id,

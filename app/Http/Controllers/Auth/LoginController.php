@@ -50,8 +50,12 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        // Role-based redirection
-        return redirect()->intended($user->dashboardRoute());
+        // Role-based redirection (always redirect directly without intended())
+        if ($user->isAdmin() || $user->isStaf()) {
+            return redirect()->route('dashboard');
+        }
+
+        return redirect($user->dashboardRoute());
     }
 
     /**

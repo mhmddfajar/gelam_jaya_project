@@ -61,7 +61,7 @@ class AuthAndRoleTest extends TestCase
             'password' => 'password',
         ]);
         $this->assertAuthenticatedAs($this->adminUser);
-        $responseAdmin->assertRedirect(route('admin.dashboard'));
+        $responseAdmin->assertRedirect(route('dashboard'));
         $this->post('/logout');
 
         // 2. Staf redirect
