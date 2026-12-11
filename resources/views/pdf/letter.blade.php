@@ -97,7 +97,7 @@
 
         .content table.table-bio {
             width: 100%;
-            margin: 4px 0 6px 12px;
+            margin: 4px 0 6px 20px;
             border-collapse: collapse;
             font-size: 11pt;
         }
@@ -108,10 +108,18 @@
             line-height: 1.35;
         }
 
+        .content table.table-bio td:first-child {
+            width: 185px;
+        }
+
+        .content table.table-bio td:nth-child(2) {
+            width: 15px;
+        }
+
         /* Blok Tanda Tangan */
         .ttd-container {
             width: 100%;
-            margin-top: 45px;
+            margin-top: 60px;
             page-break-inside: avoid;
         }
 
@@ -133,7 +141,7 @@
         }
 
         .ttd-space {
-            height: 60px;
+            height: 65px;
         }
 
         .ttd-name {

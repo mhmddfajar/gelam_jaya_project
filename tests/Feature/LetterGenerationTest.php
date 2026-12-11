@@ -193,6 +193,44 @@ class LetterGenerationTest extends TestCase
         $this->assertStringStartsWith('%PDF', $output);
     }
 
+    public function test_letter_render_service_formats_income_deduplicates_dusun_and_removes_empty_parentheses(): void
+    {
+        $hamlet = \App\Models\Hamlet::create(['name' => 'Dusun II', 'head_name' => 'Askol']);
+        $this->wargaResident->update(['hamlet_id' => $hamlet->id]);
+
+        $sktmType = LetterType::create([
+            'code' => 'SKTM',
+            'name' => 'Surat Keterangan Tidak Mampu',
+            'description' => 'SKTM',
+            'is_active' => true,
+            'template' => '<p>Alamat: {{alamat}}</p><p>Penghasilan: {{form.penghasilan_bulanan}}</p><p>Keperluan: {{keperluan}} ({{form.keperluan}})</p>',
+            'form_fields' => [],
+        ]);
+
+        $service = app(LetterRenderService::class);
+
+        // Numeric income -> Rp 1.500.000,-, Dusun II not duplicated, empty () removed
+        $req1 = $this->createLetterRequest([
+            'letter_type_id' => $sktmType->id,
+            'purpose' => 'Beasiswa Pendidikan',
+            'form_data' => ['penghasilan_bulanan' => '1500000'],
+        ]);
+        $rendered1 = $service->renderContent($req1);
+        $this->assertStringContainsString('Dusun II, Desa', $rendered1);
+        $this->assertStringNotContainsString('Dusun Dusun II', $rendered1);
+        $this->assertStringContainsString('Rp 1.500.000,-', $rendered1);
+        $this->assertStringNotContainsString('()', $rendered1);
+
+        // Empty income -> fallback '-'
+        $req2 = $this->createLetterRequest([
+            'letter_type_id' => $sktmType->id,
+            'purpose' => 'Bantuan Sosial',
+            'form_data' => [],
+        ]);
+        $rendered2 = $service->renderContent($req2);
+        $this->assertStringContainsString('Penghasilan: -', $rendered2);
+    }
+
     public function test_staf_can_generate_letter_for_daring_request_in_diproses_status(): void
     {
         $request = $this->createLetterRequest([

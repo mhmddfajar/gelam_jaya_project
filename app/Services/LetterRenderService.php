@@ -45,7 +45,12 @@ class LetterRenderService
                 $fullAddress .= " RT {$resident->rt} / RW {$resident->rw}";
             }
             if ($resident->hamlet) {
-                $fullAddress .= ", Dusun {$resident->hamlet->name}";
+                $hamletName = trim($resident->hamlet->name);
+                if (stripos($hamletName, 'dusun') === 0) {
+                    $fullAddress .= ", {$hamletName}";
+                } else {
+                    $fullAddress .= ", Dusun {$hamletName}";
+                }
             }
             $fullAddress .= ", Desa " . ($village->name ?? 'Gelam Jaya');
         }
@@ -74,12 +79,20 @@ class LetterRenderService
         $formData = $letterRequest->form_data ?? [];
         if (is_array($formData)) {
             foreach ($formData as $k => $v) {
-                $replacements['form.' . $k] = is_array($v) ? implode(', ', $v) : (string) ($v ?? '');
+                $val = is_array($v) ? implode(', ', $v) : (string) ($v ?? '');
+                if ($k === 'penghasilan_bulanan') {
+                    $val = $this->formatRupiah($val);
+                }
+                $replacements['form.' . $k] = $val;
             }
         }
 
+        if (!array_key_exists('form.penghasilan_bulanan', $replacements)) {
+            $replacements['form.penghasilan_bulanan'] = '-';
+        }
+
         // Replace all placeholders matching {{ key }} or {{form.key}}
-        return preg_replace_callback('/\{\{\s*([a-zA-Z0-9_\.]+)\s*\}\}/', function ($matches) use ($replacements) {
+        $rendered = preg_replace_callback('/\{\{\s*([a-zA-Z0-9_\.]+)\s*\}\}/', function ($matches) use ($replacements) {
             $key = $matches[1];
             if (array_key_exists($key, $replacements)) {
                 $val = (string) $replacements[$key];
@@ -88,6 +101,27 @@ class LetterRenderService
 
             return '';
         }, $template);
+
+        // Clean up any empty parentheses left by optional placeholders
+        return preg_replace('/\s*\(\s*\)/', '', $rendered);
+    }
+
+    /**
+     * Format numeric income values safely as Rupiah string.
+     */
+    private function formatRupiah(string $value): string
+    {
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return '-';
+        }
+
+        $digitsOnly = preg_replace('/[^\d]/', '', $trimmed);
+        if ($digitsOnly !== '' && preg_match('/^\d[\d.,\s]*$/', preg_replace('/^rp\.?\s*/i', '', $trimmed))) {
+            return 'Rp ' . number_format((float) $digitsOnly, 0, ',', '.') . ',-';
+        }
+
+        return $trimmed;
     }
 
     /**
