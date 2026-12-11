@@ -90,14 +90,15 @@
         }
 
         .content p {
-            margin: 6px 0;
-            text-indent: 25px;
+            margin: 0 0 12px 0;
+            margin-left: 0 !important;
+            text-indent: 0 !important;
             line-height: 1.4;
         }
 
         .content table.table-bio {
             width: 100%;
-            margin: 4px 0 6px 20px;
+            margin: 20px 0 18px 20px;
             border-collapse: collapse;
             font-size: 11pt;
         }
