@@ -27,6 +27,20 @@ function selectCategory(categoryKey) {
   }, { preserveState: true });
 }
 
+function safePaginationUrl(url) {
+  if (!url) return null;
+  if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+    return url.replace(/^http:\/\//i, 'https://');
+  }
+  return url;
+}
+
+function goToPage(url) {
+  const target = safePaginationUrl(url);
+  if (!target) return;
+  router.get(target, {}, { preserveScroll: true });
+}
+
 function getPotentialIcon(category) {
   switch (category) {
     case 'pertanian':
@@ -209,13 +223,13 @@ function cleanPaginationLabel(label) {
       </div>
 
       <!-- Pagination -->
-      <div v-if="potentials.links && potentials.links.length > 3" class="flex justify-center items-center gap-1.5 pt-6">
+      <div v-if="potentials.links && potentials.links.length > 3" class="relative z-10 flex justify-center items-center gap-1.5 pt-6">
         <template v-for="(link, index) in potentials.links" :key="index">
-          <Link
+          <button
             v-if="link.url"
-            :href="link.url"
-            preserve-scroll
-            class="min-w-9 h-9 px-3 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center justify-center active:scale-[0.98]"
+            type="button"
+            @click="goToPage(link.url)"
+            class="min-w-9 h-9 px-3 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center justify-center cursor-pointer active:scale-[0.98]"
             :class="link.active ? 'bg-teal-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'"
             v-html="cleanPaginationLabel(link.label)"
           />
