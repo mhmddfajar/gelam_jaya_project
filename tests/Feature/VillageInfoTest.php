@@ -139,6 +139,42 @@ class VillageInfoTest extends TestCase
         );
     }
 
+    public function test_public_facilities_orders_from_start_and_paginates_correctly(): void
+    {
+        for ($i = 1; $i <= 15; $i++) {
+            Facility::create([
+                'name' => 'Sarana ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'category' => 'kesehatan',
+                'location' => 'Dusun ' . (($i % 4) + 1),
+                'quantity' => 1,
+                'condition' => 'baik',
+                'description' => 'Fasilitas desa nomor ' . $i,
+            ]);
+        }
+
+        // Page 1 should start from Sarana 01 with 12 items
+        $page1 = $this->get('/sarana');
+        $page1->assertStatus(200);
+        $page1->assertInertia(fn ($page) => $page
+            ->component('Public/Facilities')
+            ->has('facilities.data', 12)
+            ->where('facilities.current_page', 1)
+            ->where('facilities.data.0.name', 'Sarana 01')
+            ->where('facilities.data.11.name', 'Sarana 12')
+        );
+
+        // Page 2 should contain remaining 3 items starting with Sarana 13 and preserve category query string
+        $page2 = $this->get('/sarana?category=kesehatan&page=2');
+        $page2->assertStatus(200);
+        $page2->assertInertia(fn ($page) => $page
+            ->component('Public/Facilities')
+            ->has('facilities.data', 3)
+            ->where('facilities.current_page', 2)
+            ->where('facilities.data.0.name', 'Sarana 13')
+            ->where('selectedCategory', 'kesehatan')
+        );
+    }
+
     public function test_guest_can_access_public_services_page(): void
     {
         $response = $this->get('/layanan');

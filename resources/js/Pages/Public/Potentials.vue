@@ -214,13 +214,16 @@ function cleanPaginationLabel(label) {
           <Link
             v-if="link.url"
             :href="link.url"
+            preserve-scroll
             class="min-w-9 h-9 px-3 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center justify-center active:scale-[0.98]"
             :class="link.active ? 'bg-teal-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'"
             v-html="cleanPaginationLabel(link.label)"
           />
-          <span
+          <button
             v-else
-            class="min-w-9 h-9 px-3 rounded-xl text-xs text-slate-300 select-none flex items-center justify-center font-bold"
+            type="button"
+            disabled
+            class="min-w-9 h-9 px-3 rounded-xl text-xs text-slate-300 bg-white/60 border border-slate-100 select-none pointer-events-none flex items-center justify-center font-bold"
             v-html="cleanPaginationLabel(link.label)"
           />
         </template>

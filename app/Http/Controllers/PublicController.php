@@ -92,7 +92,7 @@ class PublicController extends Controller
     {
         $selectedCategory = $request->query('category');
 
-        $query = Facility::query()->latest();
+        $query = Facility::query()->orderBy('id', 'asc');
         if ($selectedCategory && array_key_exists($selectedCategory, Facility::CATEGORIES)) {
             $query->where('category', $selectedCategory);
         }
