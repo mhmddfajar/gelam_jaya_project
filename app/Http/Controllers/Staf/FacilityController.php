@@ -21,7 +21,7 @@ class FacilityController extends Controller
         $category = $request->query('category');
         $condition = $request->query('condition');
 
-        $query = Facility::query()->latest();
+        $query = Facility::query()->orderBy('id', 'asc');
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -39,7 +39,7 @@ class FacilityController extends Controller
             $query->where('condition', $condition);
         }
 
-        $facilities = $query->paginate(10)->withQueryString();
+        $facilities = $query->paginate(15)->withQueryString();
 
         return Inertia::render('Staf/Village/Facilities', [
             'facilities' => $facilities,

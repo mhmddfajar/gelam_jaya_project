@@ -425,6 +425,39 @@ class VillageInfoTest extends TestCase
         $this->assertDatabaseMissing('facilities', ['id' => $facility->id]);
     }
 
+    public function test_staf_and_admin_can_paginate_staf_facilities_index(): void
+    {
+        for ($i = 1; $i <= 18; $i++) {
+            Facility::create([
+                'name' => 'Sarana Staf ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'category' => 'kesehatan',
+                'location' => 'Dusun ' . (($i % 4) + 1),
+                'quantity' => 1,
+                'condition' => 'baik',
+                'description' => 'Fasilitas #' . $i,
+            ]);
+        }
+
+        // Total = 18 -> paginate(15) => page 1 has 15, page 2 has 3
+        $stafPage2 = $this->actingAs($this->stafUser)->get('/staf/desa/sarana?category=kesehatan&page=2');
+        $stafPage2->assertStatus(200);
+        $stafPage2->assertInertia(fn ($page) => $page
+            ->component('Staf/Village/Facilities')
+            ->where('facilities.current_page', 2)
+            ->has('facilities.data', 3)
+            ->where('facilities.data.0.name', 'Sarana Staf 16')
+            ->where('filters.category', 'kesehatan')
+        );
+
+        $adminPage2 = $this->actingAs($this->adminUser)->get('/staf/desa/sarana?page=2');
+        $adminPage2->assertStatus(200);
+        $adminPage2->assertInertia(fn ($page) => $page
+            ->component('Staf/Village/Facilities')
+            ->where('facilities.current_page', 2)
+            ->has('facilities.data', 3)
+        );
+    }
+
     public function test_warga_cannot_access_staf_village_routes(): void
     {
         $responsePotential = $this->actingAs($this->wargaUser)->get('/staf/desa/potensi');

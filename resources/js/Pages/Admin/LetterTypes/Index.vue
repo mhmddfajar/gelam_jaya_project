@@ -28,6 +28,20 @@ const itemToDelete = ref(null);
 const showDetailModal = ref(false);
 const selectedItem = ref(null);
 
+function normalizeUrl(url) {
+  if (!url) return null;
+  if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+    return url.replace(/^http:\/\//i, 'https://');
+  }
+  return url;
+}
+
+function goToPage(url) {
+  const target = normalizeUrl(url);
+  if (!target) return;
+  router.get(target, {}, { preserveScroll: true, preserveState: true });
+}
+
 const handleSearch = () => {
   router.get(
     '/admin/jenis-surat',
@@ -358,21 +372,23 @@ const openDetail = (item) => {
             Menampilkan {{ letterTypes.from || 0 }} – {{ letterTypes.to || 0 }} dari {{ letterTypes.total }} surat
           </span>
 
-          <div class="flex items-center gap-1">
+          <div class="relative z-10 flex items-center gap-1">
             <template v-for="(link, idx) in letterTypes.links" :key="idx">
-              <Link
+              <button
                 v-if="link.url"
-                :href="link.url"
-                class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition"
+                type="button"
+                @click="goToPage(link.url)"
+                class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer"
                 :class="link.active
                   ? 'bg-teal-600 text-white border-teal-600'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
                 v-html="link.label"
-                preserve-scroll
               />
-              <span
+              <button
                 v-else
-                class="px-3 py-1.5 text-slate-300 border border-transparent text-xs"
+                type="button"
+                disabled
+                class="px-3 py-1.5 text-slate-300 border border-transparent text-xs pointer-events-none"
                 v-html="link.label"
               />
             </template>

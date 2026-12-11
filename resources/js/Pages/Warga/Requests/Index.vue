@@ -22,6 +22,20 @@ const props = defineProps({
 const searchQuery = ref(props.filters.search || '');
 const statusFilter = ref(props.filters.status || '');
 
+function normalizeUrl(url) {
+  if (!url) return null;
+  if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+    return url.replace(/^http:\/\//i, 'https://');
+  }
+  return url;
+}
+
+function goToPage(url) {
+  const target = normalizeUrl(url);
+  if (!target) return;
+  router.get(target, {}, { preserveScroll: true, preserveState: true });
+}
+
 const handleFilter = () => {
   router.get(
     '/warga/pengajuan',
@@ -264,21 +278,23 @@ const formatDate = (dateString) => {
             Menampilkan {{ requests.from || 0 }} – {{ requests.to || 0 }} dari {{ requests.total }} pengajuan
           </span>
 
-          <div class="flex items-center gap-1">
+          <div class="relative z-10 flex items-center gap-1">
             <template v-for="(link, idx) in requests.links" :key="idx">
-              <Link
+              <button
                 v-if="link.url"
-                :href="link.url"
-                class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition"
+                type="button"
+                @click="goToPage(link.url)"
+                class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer"
                 :class="link.active
                   ? 'bg-emerald-600 text-white border-emerald-600'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
                 v-html="link.label"
-                preserve-scroll
               />
-              <span
+              <button
                 v-else
-                class="px-3 py-1.5 text-slate-300 border border-transparent text-xs"
+                type="button"
+                disabled
+                class="px-3 py-1.5 text-slate-300 border border-transparent text-xs pointer-events-none"
                 v-html="link.label"
               />
             </template>

@@ -204,7 +204,7 @@ const submit = () => {
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
               </svg>
-              <span>+ Tambah Syarat</span>
+              <span>Tambah Syarat</span>
             </button>
           </div>
 
@@ -280,7 +280,7 @@ const submit = () => {
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
               </svg>
-              <span>+ Tambah Kolom Input</span>
+              <span>Tambah Kolom Input</span>
             </button>
           </div>
 

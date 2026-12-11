@@ -82,6 +82,45 @@ class ResidentAndProfileTest extends TestCase
         $responseAdmin->assertStatus(200);
     }
 
+    public function test_staf_and_admin_can_paginate_residents_index(): void
+    {
+        for ($i = 1; $i <= 18; $i++) {
+            Resident::create([
+                'nik' => '327101010190' . str_pad((string) $i, 4, '0', STR_PAD_LEFT),
+                'family_card_no' => '327101010191' . str_pad((string) $i, 4, '0', STR_PAD_LEFT),
+                'name' => 'Penduduk ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'birth_place' => 'Tangerang',
+                'birth_date' => '1990-01-01',
+                'gender' => 'L',
+                'religion' => 'Islam',
+                'marital_status' => 'Kawin',
+                'address' => 'Jl. Gelam No. ' . $i,
+                'rt' => '001',
+                'rw' => '001',
+                'citizenship' => 'WNI',
+                'hamlet_id' => $this->hamlet->id,
+                'is_verified' => true,
+            ]);
+        }
+
+        // Total = 19 (1 from setUp + 18 created) -> page 1 has 15, page 2 has 4
+        $stafPage2 = $this->actingAs($this->stafUser)->get('/staf/penduduk?page=2');
+        $stafPage2->assertStatus(200);
+        $stafPage2->assertInertia(fn (Assert $page) => $page
+            ->component('Staf/Residents/Index')
+            ->where('residents.current_page', 2)
+            ->has('residents.data', 4)
+        );
+
+        $adminPage2 = $this->actingAs($this->adminUser)->get('/staf/penduduk?page=2');
+        $adminPage2->assertStatus(200);
+        $adminPage2->assertInertia(fn (Assert $page) => $page
+            ->component('Staf/Residents/Index')
+            ->where('residents.current_page', 2)
+            ->has('residents.data', 4)
+        );
+    }
+
     public function test_warga_cannot_access_staf_residents_index(): void
     {
         $response = $this->actingAs($this->wargaUser)->get('/staf/penduduk');

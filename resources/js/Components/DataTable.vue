@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 
 defineProps({
   pagination: {
@@ -15,6 +15,20 @@ defineProps({
     default: false,
   },
 });
+
+function normalizeUrl(url) {
+  if (!url) return null;
+  if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+    return url.replace(/^http:\/\//i, 'https://');
+  }
+  return url;
+}
+
+function goToPage(url) {
+  const target = normalizeUrl(url);
+  if (!target) return;
+  router.get(target, {}, { preserveScroll: true, preserveState: true });
+}
 
 function cleanPaginationLabel(label) {
   if (!label) return '';
@@ -68,18 +82,21 @@ function cleanPaginationLabel(label) {
         <span class="font-bold text-slate-700">{{ pagination.total || 0 }}</span> data
       </div>
 
-      <div class="flex items-center gap-1">
+      <div class="relative z-10 flex items-center gap-1">
         <template v-for="(link, index) in pagination.links" :key="index">
-          <Link
+          <button
             v-if="link.url"
-            :href="link.url"
-            class="min-w-8 h-8 px-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center"
+            type="button"
+            @click="goToPage(link.url)"
+            class="min-w-8 h-8 px-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center cursor-pointer"
             :class="link.active ? 'bg-teal-600 text-white shadow-2xs font-bold' : 'bg-white border border-slate-200/80 text-slate-600 hover:text-slate-900 hover:bg-slate-50'"
             v-html="cleanPaginationLabel(link.label)"
           />
-          <span
+          <button
             v-else
-            class="min-w-8 h-8 px-2.5 rounded-xl text-xs text-slate-300 select-none flex items-center justify-center font-medium"
+            type="button"
+            disabled
+            class="min-w-8 h-8 px-2.5 rounded-xl text-xs text-slate-300 select-none pointer-events-none flex items-center justify-center font-medium"
             v-html="cleanPaginationLabel(link.label)"
           />
         </template>

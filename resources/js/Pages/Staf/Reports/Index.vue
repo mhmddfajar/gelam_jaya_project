@@ -46,6 +46,20 @@ const props = defineProps({
 });
 
 const page = usePage();
+
+function normalizeUrl(url) {
+  if (!url) return null;
+  if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+    return url.replace(/^http:\/\//i, 'https://');
+  }
+  return url;
+}
+
+function goToPage(url) {
+  const target = normalizeUrl(url);
+  if (!target) return;
+  router.get(target, {}, { preserveScroll: true, preserveState: true });
+}
 const user = computed(() => page.props.auth?.user);
 const isAdmin = computed(() => user.value?.role === 'admin');
 const ActiveLayout = computed(() => (isAdmin.value ? AdminLayout : StafLayout));
@@ -350,19 +364,24 @@ function getExportUrl(format) {
         <span class="text-xs text-slate-500">
           Menampilkan {{ records.from || 0 }} - {{ records.to || 0 }} dari {{ records.total }} data
         </span>
-        <div class="flex items-center gap-1">
-          <component
-            :is="link.url ? 'a' : 'span'"
-            v-for="(link, idx) in records.links"
-            :key="idx"
-            :href="link.url"
-            v-html="link.label"
-            class="px-2.5 py-1 text-xs rounded-lg transition-colors"
-            :class="[
-              link.active ? 'bg-emerald-600 text-white font-bold' : 'text-slate-600 hover:bg-slate-100',
-              !link.url ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
-            ]"
-          />
+        <div class="relative z-10 flex items-center gap-1">
+          <template v-for="(link, idx) in records.links" :key="idx">
+            <button
+              v-if="link.url"
+              type="button"
+              @click="goToPage(link.url)"
+              v-html="link.label"
+              class="px-2.5 py-1 text-xs rounded-lg transition-colors cursor-pointer"
+              :class="link.active ? 'bg-emerald-600 text-white font-bold' : 'text-slate-600 hover:bg-slate-100'"
+            />
+            <button
+              v-else
+              type="button"
+              disabled
+              v-html="link.label"
+              class="px-2.5 py-1 text-xs rounded-lg text-slate-400 opacity-40 cursor-not-allowed pointer-events-none"
+            />
+          </template>
         </div>
       </div>
     </div>
